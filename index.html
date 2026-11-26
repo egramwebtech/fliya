@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#4C1D95" />
+  <title>Fliya – Describe your event. Get your flyer.</title>
+
+  <!-- Google Fonts: Poppins for headings, Inter for text.
+       If the internet is slow or offline, the page falls back to system fonts. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ---------- COLOURS AND SETTINGS (change them here) ---------- */
+    :root {
+      --purple: #4C1D95;
+      --purple-light: #6D28D9;
+      --gold: #F2B632;
+      --page: #FAF7F2;
+      --text: #222222;
+      --muted: #6b6280;
+      --border: rgba(76, 29, 149, 0.12);
+      --shadow: 0 10px 30px rgba(76, 29, 149, 0.10), 0 2px 6px rgba(0, 0, 0, 0.04);
+      --heading: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --ratio: 0.8; /* shape of the preview frame (width / height). The code changes it. */
+    }
+
+    /* ---------- BASIC PAGE ---------- */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font-family: var(--body);
+      line-height: 1.5;
+    }
+    /* A centred container. The side padding keeps things off the screen edges. */
+    .container { max-width: 1200px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+
+    /* Smooth fade-in when the page loads */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .fade { opacity: 0; animation: fadeUp 0.6s ease forwards; }
+    .d1 { animation-delay: 0.08s; }
+    .d2 { animation-delay: 0.18s; }
+    .d3 { animation-delay: 0.28s; }
+
+    /* ---------- TOP BAR ---------- */
+    .topbar { background: var(--purple); color: #fff; }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .logo { display: flex; align-items: center; gap: 10px; color: var(--gold); text-decoration: none; }
+    .logo-mark {
+      width: 32px; height: 32px; border-radius: 10px; background: var(--gold); color: var(--purple);
+      display: grid; place-items: center; font: 800 1.1rem var(--heading);
+    }
+    .logo-text { font: 700 1.4rem var(--heading); letter-spacing: 0.5px; }
+    .tagline { margin: 0; font-size: 0.95rem; color: rgba(255, 255, 255, 0.85); }
+    @media (max-width: 639px) { .tagline { display: none; } } /* hide the tagline on phones */
+
+    /* ---------- HERO ---------- */
+    .hero { padding-top: 36px; padding-bottom: 8px; }
+    .hero h1 {
+      margin: 0 0 10px; font: 700 clamp(1.6rem, 4.5vw, 2.5rem) / 1.2 var(--heading);
+      color: var(--purple); max-width: 720px;
+    }
+    .hero p { margin: 0; color: var(--muted); font-size: 1.05rem; max-width: 620px; }
+
+    /* ---------- LAYOUT: one column on phones, two on laptops ---------- */
+    .layout { display: grid; grid-template-columns: 1fr; gap: 24px; padding-top: 24px; padding-bottom: 40px; }
+    @media (min-width: 900px) {
+      .layout { grid-template-columns: 45fr 55fr; align-items: start; gap: 28px; }
+      .preview-card { position: sticky; top: 24px; } /* the preview stays in view */
+    }
+
+    /* ---------- CARDS ---------- */
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 20px;
+      box-shadow: var(--shadow); padding: 20px;
+    }
+    @media (min-width: 640px) { .card { padding: 28px; } }
+    .card h2 { margin: 0 0 18px; font: 700 1.25rem var(--heading); color: var(--purple); }
+
+    /* ---------- FORM ---------- */
+    .field { margin-bottom: 18px; }
+    label, .label {
+      display: block; margin-bottom: 7px; font-weight: 600; font-size: 0.92rem; color: var(--purple);
+    }
+    input, textarea {
+      width: 100%; font: inherit; font-size: 16px; /* 16px stops phones from zooming in */
+      padding: 13px 14px; border: 1.5px solid #ddd3ee; border-radius: 12px;
+      background: #fff; color: var(--text); transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    input:focus, textarea:focus {
+      outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(242, 182, 50, 0.35); /* gold focus ring */
+    }
+
+    /* Quick style chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      font: 600 0.9rem var(--body); padding: 8px 14px; border-radius: 999px; cursor: pointer;
+      border: 1.5px solid #e4daf3; background: #f6f1fc; color: var(--purple);
+      transition: transform 0.15s, background 0.2s, border-color 0.2s;
+    }
+    .chip:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .chip.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+    /* Size cards */
+    .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .size {
+      display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px;
+      background: #fff; color: var(--muted); font-family: var(--body); cursor: pointer;
+      border: 1.5px solid #ddd3ee; border-radius: 14px; transition: all 0.2s;
+    }
+    .size strong { font-size: 0.9rem; color: var(--text); }
+    .size small { font-size: 0.78rem; }
+    .size:hover { border-color: var(--gold); }
+    .size[aria-pressed="true"] {
+      border-color: var(--gold); background: #fff8e6; color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(242, 182, 50, 0.35);
+    }
+    .size:disabled { opacity: 0.6; cursor: not-allowed; }
+    .shape { display: block; border: 2px solid currentColor; border-radius: 4px; margin-bottom: 4px; }
+    .s-square   { width: 28px; height: 28px; }
+    .s-portrait { width: 24px; height: 30px; }
+    .s-story    { width: 20px; height: 36px; }
+
+    /* ---------- MAIN BUTTON ---------- */
+    .btn-primary {
+      width: 100%; min-height: 58px; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 10px;
+      font: 600 1.1rem var(--heading); color: #fff; border: none; border-radius: 14px; cursor: pointer;
+      background: linear-gradient(135deg, var(--purple-light), var(--purple));
+      box-shadow: 0 6px 16px rgba(76, 29, 149, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: pulse 2.6s ease-in-out infinite; /* gentle pulse when idle */
+    }
+    @keyframes pulse {
+      0%   { box-shadow: 0 6px 16px rgba(76, 29, 149, 0.35), 0 0 0 0 rgba(242, 182, 50, 0.55); }
+      70%  { box-shadow: 0 6px 16px rgba(76, 29, 149, 0.35), 0 0 0 14px rgba(242, 182, 50, 0); }
+      100% { box-shadow: 0 6px 16px rgba(76, 29, 149, 0.35), 0 0 0 0 rgba(242, 182, 50, 0); }
+    }
+    .btn-primary:hover:not(:disabled) {
+      animation: none; transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(76, 29, 149, 0.45), 0 0 22px rgba(242, 182, 50, 0.45); /* soft glow */
+    }
+    .btn-primary:active:not(:disabled) { transform: translateY(1px) scale(0.99); box-shadow: 0 3px 8px rgba(76, 29, 149, 0.4); }
+    .btn-primary:disabled { animation: none; cursor: progress; opacity: 0.9; }
+    .btn-primary:focus-visible, .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+    /* Spinner inside the button while working */
+    .spinner {
+      width: 20px; height: 20px; border-radius: 50%; flex: none;
+      border: 3px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; animation: spin 0.8s linear infinite;
+    }
+    .spinner.dark { border-color: rgba(76, 29, 149, 0.25); border-top-color: var(--purple); } /* purple version for light backgrounds */
+    .spinner[hidden] { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- PREVIEW CARD ---------- */
+    .preview-card .frame-wrap { display: flex; justify-content: center; }
+    .frame {
+      position: relative; width: 100%; aspect-ratio: var(--ratio); overflow: hidden;
+      border: 2px dashed rgba(76, 29, 149, 0.25); border-radius: 16px; background: #faf7ff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    /* On laptops, keep the frame short enough to fit the screen */
+    @media (min-width: 900px) {
+      .frame { width: min(100%, max(260px, calc((100vh - 330px) * var(--ratio)))); }
+    }
+    .frame.has-flyer { border: none; box-shadow: 0 8px 24px rgba(76, 29, 149, 0.22); }
+    #flyer { display: none; width: 100%; height: 100%; }
+    .has-flyer #flyer { display: block; }
+    .has-flyer .empty { display: none; }
+
+    .empty { text-align: center; padding: 24px; color: var(--muted); }
+    .empty svg { width: 56px; height: 56px; color: var(--purple); opacity: 0.55; margin-bottom: 10px; }
+    .empty strong { display: block; font: 600 1.05rem var(--heading); color: var(--purple); }
+    .empty span { font-size: 0.9rem; }
+
+    /* Shimmer skeleton shown while loading */
+    .skeleton { display: none; position: absolute; inset: 0; flex-direction: column; justify-content: center; gap: 14px; padding: 12%; background: #f3edfb; }
+    .loading .skeleton { display: flex; }
+    .bar {
+      height: 18px; border-radius: 9px;
+      background: linear-gradient(100deg, #e6dcf5 30%, #faf6ff 50%, #e6dcf5 70%);
+      background-size: 200% 100%; animation: shimmer 1.3s linear infinite;
+    }
+    .bar.big { height: 44px; width: 90%; }
+    .bar.mid { width: 70%; }
+    .bar.small { width: 50%; }
+    @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+    /* Loading message inside the skeleton */
+    .loading-text {
+      display: flex; align-items: center; gap: 10px; margin: 8px 0 0;
+      color: var(--purple); font-weight: 600; font-size: 0.95rem;
+    }
+
+    /* Buttons under the preview */
+    #actions { display: none; margin-top: 18px; }
+    #actions.show { display: block; }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .btn {
+      width: 100%; min-height: 52px; padding: 0 14px; font: 600 1rem var(--body); cursor: pointer;
+      border-radius: 14px; border: 1.5px solid var(--purple); transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(76, 29, 149, 0.2); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-outline { background: #fff; color: var(--purple); }
+    .btn-solid { background: var(--purple); color: #fff; }
+    .btn-gold { background: var(--gold); border-color: var(--gold); color: var(--purple); }
+    #downloadPicBtn { display: none; margin-top: 10px; }  /* only shown when an AI picture was made */
+    #downloadPicBtn.show { display: block; }
+
+    /* ---------- MESSAGE (a small pop-up at the bottom) ---------- */
+    .toast {
+      position: fixed; left: 50%; bottom: 20px; z-index: 10; width: calc(100% - 32px); max-width: 440px;
+      padding: 14px 16px; border-radius: 14px; font-weight: 600; font-size: 0.95rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      opacity: 0; pointer-events: none; transform: translate(-50%, 20px); transition: opacity 0.25s, transform 0.25s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.info { background: var(--purple); color: #fff; }
+    .toast.error { background: #fdeaea; color: #9b1c1c; border: 1px solid #f5c2c2; }
+
+    /* ---------- FOOTER ---------- */
+    footer { border-top: 1px solid var(--border); text-align: center; padding: 26px 20px 34px; color: var(--muted); font-size: 0.9rem; }
+
+    /* Respect people who prefer less motion */
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+      .fade { opacity: 1; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOP BAR: logo on the left, tagline on the right -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="logo" href="#" aria-label="Fliya home">
+        <span class="logo-mark">F</span>
+        <span class="logo-text">Fliya</span>
+      </a>
+      <p class="tagline">Describe your event. Get your flyer.</p>
+    </div>
+  </header>
+
+  <!-- HERO: one headline and one sentence -->
+  <section class="container hero fade d1">
+    <h1>Beautiful flyers for your church and events, in minutes.</h1>
+    <p>Describe the look you want, add your event details, and get a flyer ready to download or share on WhatsApp.</p>
+  </section>
+
+  <main class="container layout">
+
+    <!-- LEFT: THE FORM -->
+    <section class="card fade d2">
+      <h2>Your event</h2>
+
+      <div class="field">
+        <span class="label">Quick styles</span>
+        <div class="chips">
+          <button type="button" class="chip" data-text="Sunday worship service, warm golden light, peaceful and uplifting">Church</button>
+          <button type="button" class="chip" data-text="Youth Sunday, bright and energetic">Youth</button>
+          <button type="button" class="chip" data-text="Birthday celebration, colourful balloons, joyful and fun">Birthday</button>
+          <button type="button" class="chip" data-text="Clean professional business promo, modern and bold">Business</button>
+          <button type="button" class="chip" data-text="Elegant wedding, soft flowers, romantic and graceful">Wedding</button>
+        </div>
+        <label for="description">Describe the look you want</label>
+        <textarea id="description" placeholder="Youth Sunday, bright and energetic"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="title">Event title</label>
+        <input id="title" type="text" placeholder="Rise Up Youth Service" />
+      </div>
+
+      <div class="field">
+        <label for="date">Date</label>
+        <input id="date" type="text" placeholder="Sunday, 14 December" />
+      </div>
+
+      <div class="field">
+        <label for="time">Time</label>
+        <input id="time" type="text" placeholder="9:00 AM" />
+      </div>
+
+      <div class="field">
+        <label for="venue">Venue</label>
+        <input id="venue" type="text" placeholder="Grace Chapel, Rumuola, Port Harcourt" />
+      </div>
+
+      <div class="field">
+        <span class="label">Flyer size</span>
+        <div class="sizes" role="group" aria-label="Flyer size">
+          <button type="button" class="size" data-size="square" aria-pressed="false">
+            <span class="shape s-square"></span><strong>Square</strong><small>1:1</small>
+          </button>
+          <button type="button" class="size" data-size="portrait" aria-pressed="true">
+            <span class="shape s-portrait"></span><strong>Portrait</strong><small>4:5</small>
+          </button>
+          <button type="button" class="size" data-size="story" aria-pressed="false">
+            <span class="shape s-story"></span><strong>Story</strong><small>9:16</small>
+          </button>
+        </div>
+      </div>
+
+      <button id="makeBtn" type="button" class="btn-primary">
+        <span id="spinner" class="spinner" hidden></span>
+        <span id="makeLabel">Make my flyer</span>
+      </button>
+    </section>
+
+    <!-- RIGHT: THE PREVIEW (sticky on laptops) -->
+    <section id="previewCard" class="card preview-card fade d3">
+      <h2>Your flyer</h2>
+
+      <div class="frame-wrap">
+        <div id="frame" class="frame">
+          <!-- Empty state: shown before the first flyer -->
+          <div class="empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <circle cx="8.5" cy="9" r="1.6"></circle>
+              <path d="M21 16l-5-5-8 8"></path>
+            </svg>
+            <strong>Your flyer will appear here</strong>
+            <span>Fill in the form and tap “Make my flyer”.</span>
+          </div>
+
+          <!-- The flyer is drawn on this canvas -->
+          <canvas id="flyer" width="1080" height="1350"></canvas>
+
+          <!-- Shimmer skeleton and loading message: shown while the picture loads -->
+          <div class="skeleton">
+            <div class="bar big" aria-hidden="true"></div>
+            <div class="bar mid" aria-hidden="true"></div>
+            <div class="bar small" aria-hidden="true"></div>
+            <p class="loading-text">
+              <span class="spinner dark"></span>
+              <span>Painting your background… this can take up to 30 seconds.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div id="actions">
+        <button id="anotherBtn" type="button" class="btn btn-outline">Make another background</button>
+        <div class="action-row">
+          <button id="downloadBtn" type="button" class="btn btn-solid">Download</button>
+          <button id="shareBtn" type="button" class="btn btn-gold">Share on WhatsApp</button>
+        </div>
+        <!-- Downloads just the AI picture (no text) as a PNG -->
+        <button id="downloadPicBtn" type="button" class="btn btn-outline">Download background picture only</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Friendly messages pop up here -->
+  <div id="message" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>Built with AI by Chima, Egram Webtech</footer>
+
+  <script>
+    /* =====================================================
+       SMALL HELPERS
+       ===================================================== */
+
+    // Shortcut: get an element by its id
+    const $ = (id) => document.getElementById(id);
+
+    // The font used on the flyer itself (system fonts, so it always works)
+    const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+
+    // The flyer sizes (in pixels)
+    const SIZES = {
+      square:   { w: 1080, h: 1080 },
+      portrait: { w: 1080, h: 1350 },
+      story:    { w: 1080, h: 1920 }
+    };
+
+    // The size we are using right now (portrait to start)
+    let W = SIZES.portrait.w;
+    let H = SIZES.portrait.h;
+
+    // The canvas and its "pen"
+    const canvas = $("flyer");
+    const ctx = canvas.getContext("2d");
+
+    // How long we wait for the AI picture before using the backup (milliseconds)
+    const AI_TIMEOUT = 40000;
+
+    // A random number used to change the picture each time
+    const newSeed = () => Math.floor(Math.random() * 1000000);
+    let seed = newSeed();
+
+    // The web address of the AI picture we are showing (empty if we used the backup)
+    let lastImageUrl = "";
+
+    // The AI picture itself, kept in memory so downloading does not ask the server again
+    let lastImage = null;
+
+    // Did we have to use the backup gradient this time?
+    let usedFallback = false;
+
+    // Stop double taps while we work
+    let busy = false;
+
+    // Has a flyer been made yet?
+    let hasFlyer = false;
+
+    // Show a message. type is "info" or "error". Empty text hides it.
+    let toastTimer;
+    function showMessage(text, type) {
+      clearTimeout(toastTimer);
+      const box = $("message");
+      if (!text) { box.className = "toast"; return; }
+      box.textContent = text;
+      box.className = "toast show " + type;
+      toastTimer = setTimeout(() => { box.className = "toast"; }, 8000);
+    }
+
+    // Turn buttons on or off, and show or hide the spinner and skeleton
+    function setBusy(isBusy) {
+      busy = isBusy;
+      $("makeBtn").disabled = isBusy;
+      $("anotherBtn").disabled = isBusy;
+      $("downloadPicBtn").disabled = isBusy;
+      document.querySelectorAll(".size").forEach((b) => { b.disabled = isBusy; });
+      $("spinner").hidden = !isBusy;
+      $("makeLabel").textContent = isBusy ? "Creating your flyer..." : "Make my flyer";
+      $("frame").classList.toggle("loading", isBusy);
+    }
+
+    /* =====================================================
+       QUICK STYLE CHIPS: tapping one fills the description
+       ===================================================== */
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        $("description").value = chip.dataset.text;
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+      });
+    });
+    // If the person types their own words, un-highlight the chips
+    $("description").addEventListener("input", () => {
+      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+    });
+
+    /* =====================================================
+       SIZE CARDS: Square, Portrait, Story
+       ===================================================== */
+    function setSize(key) {
+      if (busy) return;
+      W = SIZES[key].w;
+      H = SIZES[key].h;
+      document.querySelectorAll(".size").forEach((b) => {
+        b.setAttribute("aria-pressed", b.dataset.size === key ? "true" : "false");
+      });
+      // Make the preview frame the same shape as the flyer
+      $("frame").parentElement.style.setProperty("--ratio", W / H);
+      document.documentElement.style.setProperty("--ratio", W / H);
+      // If a flyer is already showing, redraw it in the new size (same seed)
+      if (hasFlyer) makeFlyer();
+    }
+    document.querySelectorAll(".size").forEach((b) => {
+      b.addEventListener("click", () => setSize(b.dataset.size));
+    });
+    setSize("portrait");
+
+    /* =====================================================
+       AI PICTURE: THE IMAGE ADDRESS
+       Every AI picture address is made in THIS function.
+       To change the image service later, change only this.
+
+       - On a real website (http or https), we ask our OWN server
+         (/api/image). The secret key stays on the server.
+       - Opened as a file on your computer, or when forceFree is true,
+         we use the free Pollinations address instead.
+       ===================================================== */
+    function buildImageUrl(prompt, width, height, seed, forceFree) {
+      const onAWebsite = location.protocol.indexOf("http") === 0; // "http:" or "https:"
+
+      if (onAWebsite && !forceFree) {
+        // Our server only accepts sizes from 256 to 1280.
+        // If a side is too big, make both sides smaller by the same amount,
+        // so the shape stays the same (the flyer stretches it back up).
+        let w = width;
+        let h = height;
+        const biggest = Math.max(w, h);
+        if (biggest > 1280) {
+          const scale = 1280 / biggest;
+          w = Math.round(w * scale);
+          h = Math.round(h * scale);
+        }
+        w = Math.max(256, w);
+        h = Math.max(256, h);
+
+        // Our server only accepts 600 characters. If the prompt is longer, we cut the
+        // middle and keep the end, because the end holds the "no text, no letters" words.
+        let p = prompt;
+        const chars = Array.from(p);
+        if (chars.length > 600) {
+          p = chars.slice(0, 480).join("") + " " + chars.slice(-119).join("");
+        }
+
+        return (
+          "/api/image?prompt=" + encodeURIComponent(p) +
+          "&width=" + w +
+          "&height=" + h +
+          "&seed=" + seed
+        );
+      }
+
+      // The free address (as before)
+      return (
+        "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
+        "?width=" + width +
+        "&height=" + height +
+        "&seed=" + seed +
+        "&nologo=true&model=flux"
+      );
+    }
+
+    // Build the words we send to the picture maker, from the form fields.
+    // We use the title and the look. We do NOT send the date, time or venue,
+    // because numbers and places can make the AI draw letters into the picture.
+    function buildPrompt(info) {
+      const parts = [
+        "Background artwork for an event flyer",
+        info.title ? "Event: " + info.title : "",
+        info.description ? "Look: " + info.description : ""
+      ].filter(Boolean);
+
+      // These words are added quietly every time, so the picture has no text
+      const quietWords = "professional, high quality, no text, no letters, no words, no logos, calm empty space in the middle";
+
+      return parts.join(". ") + ". " + quietWords;
+    }
+
+    // Load a picture from the web. Gives up after timeoutMs.
+    function loadImage(url, timeoutMs) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous"; // lets us still download the finished flyer
+        const timer = setTimeout(() => {
+          img.src = ""; // stop loading
+          reject(new Error("The picture took too long"));
+        }, timeoutMs);
+        img.onload = () => { clearTimeout(timer); resolve(img); };
+        img.onerror = () => { clearTimeout(timer); reject(new Error("The picture could not load")); };
+        img.src = url;
+      });
+    }
+
+    /* =====================================================
+       BACKGROUND PICTURE
+       This is the ONE place that makes the background.
+       It must return something the canvas can draw
+       (an image or another canvas).
+       Plan: try the AI picture. If our server fails, try the free
+       address once. If that fails too (or it is too slow), use the
+       gradient backup so the person still gets a flyer.
+       ===================================================== */
+    async function generateBackground(info, seed) {
+      usedFallback = false;
+      lastImageUrl = "";
+      lastImage = null;
+      try {
+        const prompt = buildPrompt(info);
+        let url = buildImageUrl(prompt, W, H, seed);
+        let img;
+        try {
+          img = await loadImage(url, AI_TIMEOUT);
+        } catch (firstError) {
+          // The first try failed. Try ONCE more with the free address.
+          const freeUrl = buildImageUrl(prompt, W, H, seed, true);
+          if (freeUrl === url) throw firstError; // we already used the free address
+          console.error("Our server could not give a picture. Trying the free address.", firstError);
+          url = freeUrl;
+          img = await loadImage(url, AI_TIMEOUT);
+        }
+        lastImageUrl = url;
+        lastImage = img; // keep the picture so "Download background picture only" can use it
+        return img;
+      } catch (err) {
+        console.error(err);
+        usedFallback = true;
+        return makeGradientBackground(seed);
+      }
+    }
+
+    // A simple random number maker. Same seed = same numbers.
+    function seededRandom(a) {
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // The backup: a purple and gold gradient picture. A new seed gives a new look.
+    function makeGradientBackground(seed) {
+      const rand = seededRandom(seed);
+      const bg = document.createElement("canvas");
+      bg.width = W;
+      bg.height = H;
+      const g = bg.getContext("2d");
+
+      // Some colour sets in the app's colours
+      const palettes = [
+        ["#4C1D95", "#2A0F57", "#F2B632"],
+        ["#6B2FC0", "#4C1D95", "#C98A10"],
+        ["#2A0F57", "#4C1D95", "#8A4FD6"],
+        ["#4C1D95", "#7A3BC8", "#F2B632"]
+      ];
+      const p = palettes[Math.floor(rand() * palettes.length)];
+
+      // Main gradient at a random angle
+      const angle = rand() * Math.PI * 2;
+      const cx = W / 2, cy = H / 2, r = Math.max(W, H) / 1.2;
+      const grad = g.createLinearGradient(
+        cx - Math.cos(angle) * r, cy - Math.sin(angle) * r,
+        cx + Math.cos(angle) * r, cy + Math.sin(angle) * r
+      );
+      grad.addColorStop(0, p[0]);
+      grad.addColorStop(0.6, p[1]);
+      grad.addColorStop(1, p[2]);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, W, H);
+
+      // Soft glowing circles for a celebration feel
+      for (let i = 0; i < 6; i++) {
+        const x = rand() * W, y = rand() * H, size = 150 + rand() * 350;
+        const glow = g.createRadialGradient(x, y, 0, x, y, size);
+        glow.addColorStop(0, i % 2 ? "rgba(242,182,50,0.35)" : "rgba(255,255,255,0.22)");
+        glow.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = glow;
+        g.fillRect(0, 0, W, H);
+      }
+      return bg;
+    }
+
+    /* =====================================================
+       TEXT HELPERS
+       ===================================================== */
+
+    // Split text into lines that fit inside maxWidth
+    function wrapText(text, font, maxWidth) {
+      ctx.font = font;
+      const words = text.split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? line + " " + word : word;
+        if (ctx.measureText(test).width <= maxWidth || !line) {
+          line = test;
+        } else {
+          lines.push(line);
+          line = word;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    // Find the biggest text size that fits (shrinks step by step)
+    function fitText(text, weight, maxSize, minSize, maxWidth, maxLines, maxHeight) {
+      let size = maxSize;
+      while (true) {
+        const lines = wrapText(text, `${weight} ${size}px ${FONT}`, maxWidth);
+        const height = lines.length * size * 1.15;
+        const fits = lines.length <= maxLines && height <= maxHeight;
+        // A single very long word could be too wide, so check that too
+        const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
+        if ((fits && widest <= maxWidth) || size <= minSize) {
+          return { size, lines };
+        }
+        size -= 4;
+      }
+    }
+
+    /* =====================================================
+       DRAW THE FLYER (all words are drawn by our own code)
+       ===================================================== */
+    function drawFlyer(background, info) {
+      // 0. Set the canvas to the chosen size
+      canvas.width = W;
+      canvas.height = H;
+
+      // 1. Background picture
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(background, 0, 0, W, H);
+
+      // 2. Soft dark overlay so white text is easy to read
+      ctx.fillStyle = "rgba(0, 0, 0, 0.40)";
+      ctx.fillRect(0, 0, W, H);
+      const shade = ctx.createLinearGradient(0, 0, 0, H);
+      shade.addColorStop(0, "rgba(20,5,45,0.25)");
+      shade.addColorStop(0.5, "rgba(20,5,45,0.10)");
+      shade.addColorStop(1, "rgba(20,5,45,0.35)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, W, H);
+
+      // 3. Work out the text sizes
+      const maxWidth = 920;
+      const title = fitText(info.title, "800", 140, 44, maxWidth, 5, Math.round(H * 0.44));
+
+      // Only keep the detail lines that are not empty
+      const detailTexts = [info.date, info.time, info.venue].filter(Boolean);
+      let detailSize = 58;
+      for (const t of detailTexts) {
+        detailSize = Math.min(detailSize, fitText(t, "600", 58, 30, maxWidth, 2, 200).size);
+      }
+      const details = detailTexts.map((t) =>
+        wrapText(t, `600 ${detailSize}px ${FONT}`, maxWidth)
+      );
+
+      // 4. Work out the total height so the block sits in the middle
+      const titleHeight = title.lines.length * title.size * 1.15;
+      const detailLineHeight = detailSize * 1.3;
+      const detailsLineCount = details.reduce((n, l) => n + l.length, 0);
+      const detailsHeight = detailsLineCount * detailLineHeight + details.length * 22;
+      const dividerSpace = detailTexts.length ? 90 : 0;
+      const total = titleHeight + dividerSpace + detailsHeight;
+      let y = Math.max(80, (H - total) / 2);
+
+      // 5. Draw the title (big and bold)
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.shadowColor = "rgba(0,0,0,0.45)";
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `800 ${title.size}px ${FONT}`;
+      for (const line of title.lines) {
+        ctx.fillText(line, W / 2, y);
+        y += title.size * 1.15;
+      }
+
+      // 6. Gold line under the title
+      if (detailTexts.length) {
+        y += 30;
+        ctx.shadowColor = "transparent";
+        ctx.fillStyle = "#F2B632";
+        ctx.fillRect(W / 2 - 80, y, 160, 8);
+        y += 60;
+      }
+
+      // 7. Draw date, time and venue
+      ctx.shadowColor = "rgba(0,0,0,0.45)";
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `600 ${detailSize}px ${FONT}`;
+      for (const lines of details) {
+        for (const line of lines) {
+          ctx.fillText(line, W / 2, y);
+          y += detailLineHeight;
+        }
+        y += 22;
+      }
+
+      // Reset the pen
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+    }
+
+    /* =====================================================
+       MAKE THE FLYER (runs when a button is tapped)
+       ===================================================== */
+    async function makeFlyer() {
+      if (busy) return;
+
+      // Read what the person typed
+      const info = {
+        description: $("description").value.trim(),
+        title: $("title").value.trim(),
+        date: $("date").value.trim(),
+        time: $("time").value.trim(),
+        venue: $("venue").value.trim()
+      };
+
+      // Ask kindly if something important is missing
+      if (!info.description) {
+        showMessage("Please tell us the look you want, for example: “Youth Sunday, bright and energetic”.", "error");
+        $("description").focus();
+        return;
+      }
+      if (!info.title) {
+        showMessage("Please type your event title, for example: “Rise Up Youth Service”.", "error");
+        $("title").focus();
+        return;
+      }
+
+      showMessage("", "");
+      setBusy(true);
+
+      try {
+        // Get the background (the AI picture, or the backup gradient)
+        const background = await generateBackground(info, seed);
+        drawFlyer(background, info);
+
+        // Show the flyer and the buttons
+        hasFlyer = true;
+        $("frame").classList.add("has-flyer");
+        $("actions").classList.add("show");
+
+        // Only offer "Download background picture only" if the AI picture worked
+        $("downloadPicBtn").classList.toggle("show", !!lastImageUrl);
+
+        // If the AI picture failed, say so kindly
+        if (usedFallback) {
+          showMessage("The picture service is busy right now, so we used a colour background instead. Tap “Make another background” to try again.", "info");
+        }
+
+        // On phones, scroll down so the flyer is in view
+        if (window.innerWidth < 900) {
+          $("previewCard").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      } catch (err) {
+        console.error(err);
+        showMessage("Sorry, something went wrong. Please try again.", "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // "Make my flyer": a brand new random picture each time
+    function makeNew() {
+      seed = newSeed();
+      makeFlyer();
+    }
+
+    // "Make another background": new random seed, same text
+    function makeAnother() {
+      seed = newSeed();
+      makeFlyer();
+    }
+
+    /* =====================================================
+       DOWNLOAD AND SHARE
+       ===================================================== */
+
+    // Turn the canvas into a PNG file
+    function getFlyerFile() {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+          if (!blob) return reject(new Error("Could not make the image"));
+          resolve(new File([blob], "fliya-flyer.png", { type: "image/png" }));
+        }, "image/png");
+      });
+    }
+
+    // Save a file to the phone or laptop (uses the file's own name)
+    function saveFile(file) {
+      const url = URL.createObjectURL(file);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = file.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    async function downloadFlyer() {
+      try {
+        saveFile(await getFlyerFile());
+        showMessage("Your flyer is downloading.", "info");
+      } catch (err) {
+        console.error(err);
+        showMessage("Sorry, we could not save the flyer. Please try again.", "error");
+      }
+    }
+
+    // Turn a canvas into a PNG file blob
+    function canvasToPng(c) {
+      return new Promise((resolve, reject) => {
+        c.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG failed"))), "image/png");
+      });
+    }
+
+    // Download just the AI picture (no text) as a PNG.
+    // Way 1: use the picture already on the page (no second request to the server).
+    // Way 2: fetch it again as a blob.
+    // Way 3: open it in a new tab.
+    async function downloadPicture() {
+      if (!lastImage) return;
+
+      // Way 1
+      try {
+        const c = document.createElement("canvas");
+        c.width = lastImage.naturalWidth || W;
+        c.height = lastImage.naturalHeight || H;
+        c.getContext("2d").drawImage(lastImage, 0, 0);
+        const pngBlob = await canvasToPng(c);
+        saveFile(new File([pngBlob], "fliya-background.png", { type: "image/png" }));
+        showMessage("Your background picture is downloading.", "info");
+        return;
+      } catch (err) {
+        console.error("Way 1 failed", err);
+      }
+
+      // Way 2
+      try {
+        const res = await fetch(lastImageUrl);
+        if (!res.ok) throw new Error("The server said " + res.status);
+        const bitmap = await createImageBitmap(await res.blob());
+        const c = document.createElement("canvas");
+        c.width = bitmap.width;
+        c.height = bitmap.height;
+        c.getContext("2d").drawImage(bitmap, 0, 0);
+        const pngBlob = await canvasToPng(c);
+        saveFile(new File([pngBlob], "fliya-background.png", { type: "image/png" }));
+        showMessage("Your background picture is downloading.", "info");
+        return;
+      } catch (err) {
+        console.error("Way 2 failed", err);
+      }
+
+      // Way 3
+      const tab = window.open(lastImageUrl, "_blank");
+      if (tab) {
+        showMessage("We opened the picture in a new tab. If you see an error there, the picture service is busy. Please try again in a moment, or use “Download” to save the whole flyer.", "info");
+      } else {
+        showMessage("We could not save the picture. Please try again, or use “Download” to save the whole flyer.", "error");
+      }
+    }
+
+    async function shareFlyer() {
+      try {
+        const file = await getFlyerFile();
+
+        // Can this phone or browser share a picture file?
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: "My flyer" });
+        } else {
+          // Not supported, so download it and explain
+          saveFile(file);
+          showMessage("Your flyer is saved. Open WhatsApp, tap the attach (paperclip) button, choose Gallery or Files, and pick fliya-flyer.png.", "info");
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return; // person closed the share box
+        console.error(err);
+        showMessage("Sorry, we could not share the flyer. Try “Download” instead.", "error");
+      }
+    }
+
+    /* =====================================================
+       CONNECT THE BUTTONS
+       ===================================================== */
+    $("makeBtn").addEventListener("click", makeNew);
+    $("anotherBtn").addEventListener("click", makeAnother);
+    $("downloadBtn").addEventListener("click", downloadFlyer);
+    $("downloadPicBtn").addEventListener("click", downloadPicture);
+    $("shareBtn").addEventListener("click", shareFlyer);
+  </script>
+</body>
+</html>
